@@ -1,0 +1,66 @@
+name: Dawn XCFramework
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name for the release (leave empty to skip release)'
+        required: false
+        type: string
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_${{ vars.XCODE_VERSION }}.app/Contents/Developer
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        platform: [iOS, Simulator, VisionOS, VisionOSSimulator, Mac, Catalyst, TVOS, TVOSSimulator]
+        arch: [arm64, x64]
+        exclude:
+          - { platform: iOS, arch: x64 }
+          - { platform: VisionOS, arch: x64 }
+          - { platform: TVOS, arch: x64 }
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Dawn
+        run: ./build.sh ${{ matrix.platform }} ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dawn-${{ matrix.platform }}-${{ matrix.arch }}
+          path: angle/dawn.tar.gz
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: xcode-27
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dawn-*
+          path: slices
+      - name: Build XCFramework
+        run: |
+          for archive in slices/*/dawn.tar.gz; do
+            tar -xzf "$archive"
+          done
+          cp build_xcframework.sh out/
+          cd out
+          zsh build_xcframework.sh
+          zip -qry ../libDawn.xcframework.zip libDawn.xcframework
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libDawn.xcframework
+          path: libDawn.xcframework.zip
+          if-no-files-found: error
+      - uses: softprops/action-gh-release@v2
+        if: inputs.version_name != ''
+        with:
+          tag_name: ${{ inputs.version_name }}.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: libDawn.xcframework.zip

@@ -1,0 +1,29 @@
+diff --git a/src/utils/BUILD.gn b/src/utils/BUILD.gn
+--- a/src/utils/BUILD.gn
++++ b/src/utils/BUILD.gn
+@@ -255,7 +255,2 @@
+       "-Wno-nullable-to-nonnull-conversion",
+-
+-      # Disallows multiple header file candidates.
+-      # Dawn and Tint have many headers that are mirrored between the source and
+-      # generated files directories while they are the same file.
+-      "-Wno-shadow-header",
+     ]
+diff --git a/src/dawn/native/metal/ShaderModuleMTL.mm b/src/dawn/native/metal/ShaderModuleMTL.mm
+--- a/src/dawn/native/metal/ShaderModuleMTL.mm
++++ b/src/dawn/native/metal/ShaderModuleMTL.mm
+@@ -434,3 +434,3 @@
+             std::string math_mode_heading;
+-            if (@available(macOS 15.0, iOS 18.0, *)) {
++            if (@available(macOS 15.0, iOS 18.0, tvOS 18.0, visionOS 2.0, *)) {
+                 math_mode_heading = "\n#pragma METAL fp math_mode(";
+@@ -512,3 +512,3 @@
+     if (GetDevice()->IsToggleEnabled(Toggle::EnableShaderPrint)) {
+-        if (@available(macOS 15.0, iOS 18.0, *)) {
++        if (@available(macOS 15.0, iOS 18.0, tvOS 18.0, visionOS 2.0, *)) {
+             (*compileOptions).enableLogging = true;
+@@ -521,3 +521,3 @@
+     // global compiler option. See crbug.com/425650181
+-    if (@available(macOS 15.0, iOS 18.0, *)) {
++    if (@available(macOS 15.0, iOS 18.0, tvOS 18.0, visionOS 2.0, *)) {
+         // This empty bock is intentional due to the mechanism to support @available.

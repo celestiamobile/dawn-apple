@@ -1,0 +1,17 @@
+dawn_enable_metal = true
+dawn_enable_null = false
+dawn_enable_webgpu_on_webgpu = false
+dawn_enable_desktop_gl = false
+dawn_enable_opengles = false
+dawn_enable_vulkan = false
+dawn_enable_d3d11 = false
+dawn_enable_d3d12 = false
+if (target_os == "mac") {
+  dawn_use_swiftshader = false
+}
+dawn_enable_perfetto = false
+tint_build_msl_writer = true
+tint_build_glsl_writer = false
+tint_build_glsl_validator = false
+tint_build_hlsl_writer = false
+tint_build_null_writer = false

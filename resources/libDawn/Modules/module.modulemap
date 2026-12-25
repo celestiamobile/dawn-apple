@@ -1,0 +1,4 @@
+framework module libDawn {
+  header "webgpu.h"
+  export *
+}

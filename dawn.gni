@@ -1,0 +1,17 @@
+import("//third_party/dawn/scripts/dawn_overrides_with_defaults.gni")
+
+# Use Dawn's webgpu_dawn entry points with ANGLE's Apple framework rules.
+angle_shared_library("libDawn") {
+  output_name = "libDawn"
+  sources = [ "$dawn_gen_root/src/dawn/native/webgpu_dawn_native_proc.cpp" ]
+  defines = [
+    "WGPU_IMPLEMENTATION",
+    "WGPU_SHARED_LIBRARY",
+  ]
+  deps = [
+    "$dawn_root/src/dawn/native:headers",
+    "$dawn_root/src/dawn/native:static",
+    "$dawn_root/src/dawn/native:webgpu_dawn_native_proc_gen",
+  ]
+  frameworks = [ "Foundation.framework" ]
+}
