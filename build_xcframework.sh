@@ -3,11 +3,11 @@ set -e
 cd "${0:a:h}"
 
 args=()
-for platform in iOS VisionOS TVOS; do
+for platform in iOS VisionOS; do
   args+=(-framework "$PWD/$platform/arm64/libDawn.framework")
 done
 
-for platform in VisionOSSimulator TVOSSimulator Catalyst Simulator Mac; do
+for platform in VisionOSSimulator Catalyst Simulator Mac; do
   framework="$PWD/$platform/Universal/libDawn.framework"
   mkdir -p "$platform/Universal"
   rm -rf "$framework"

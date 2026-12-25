@@ -5,7 +5,7 @@ The build uses ANGLE's pinned Dawn dependency, Chromium toolchain and Apple
 framework rules. It does not build or link EGL or GLES.
 
 Run **Dawn XCFramework** in GitHub Actions to produce `libDawn.xcframework.zip`
-for macOS, Mac Catalyst, iOS, tvOS, visionOS and their simulators. Leave the
+for macOS, Mac Catalyst, iOS, visionOS and their simulators. Leave the
 version blank for an artifact-only build. The `xcode-27` runners use the
 `XCODE_VERSION` repository variable.
 

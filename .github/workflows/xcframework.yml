@@ -15,12 +15,11 @@ jobs:
   build:
     strategy:
       matrix:
-        platform: [iOS, Simulator, VisionOS, VisionOSSimulator, Mac, Catalyst, TVOS, TVOSSimulator]
+        platform: [iOS, Simulator, VisionOS, VisionOSSimulator, Mac, Catalyst]
         arch: [arm64, x64]
         exclude:
           - { platform: iOS, arch: x64 }
           - { platform: VisionOS, arch: x64 }
-          - { platform: TVOS, arch: x64 }
     runs-on: xcode-27
     timeout-minutes: 120
     steps:
