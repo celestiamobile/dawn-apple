@@ -4,9 +4,10 @@ Build Dawn's native WebGPU C and C++ APIs with the Metal backend only.
 The build uses ANGLE's pinned Dawn dependency, Chromium toolchain and Apple
 framework rules. It does not build or link EGL or GLES.
 
-Run **Dawn XCFramework** in GitHub Actions to produce `libDawn.xcframework.zip`
-for macOS, Mac Catalyst, iOS, visionOS and their simulators. Leave the
-version blank for an artifact-only build. The `xcode-27` runners use the
+Pushes to `main` or `master` build `libDawn.xcframework.zip` for macOS,
+Mac Catalyst, iOS, visionOS and their simulators. Run **Dawn XCFramework**
+manually with a version to create a release, or leave the version blank
+for an artifact-only build. The `xcode-27` runners use the
 `XCODE_VERSION` repository variable.
 
 For a local build, select Xcode and start from a clean checkout:

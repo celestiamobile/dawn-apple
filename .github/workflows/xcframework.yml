@@ -1,6 +1,8 @@
 name: Dawn XCFramework
 
 on:
+  push:
+    branches: [main, master]
   workflow_dispatch:
     inputs:
       version_name:
@@ -58,7 +60,7 @@ jobs:
           path: libDawn.xcframework.zip
           if-no-files-found: error
       - uses: softprops/action-gh-release@v2
-        if: inputs.version_name != ''
+        if: github.event_name == 'workflow_dispatch' && inputs.version_name != ''
         with:
           tag_name: ${{ inputs.version_name }}.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
