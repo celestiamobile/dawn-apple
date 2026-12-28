@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Version name for the release (leave empty to skip release)'
+        description: 'Release version prefix, e.g. 1.0 (run number is appended; leave empty to skip release)'
         required: false
         type: string
 
@@ -59,9 +59,50 @@ jobs:
           name: libDawn.xcframework
           path: libDawn.xcframework.zip
           if-no-files-found: error
-      - uses: softprops/action-gh-release@v2
+      - name: Update Swift Package
+        if: github.event_name == 'workflow_dispatch' && inputs.version_name != ''
+        id: package
+        env:
+          RELEASE_VERSION: ${{ inputs.version_name }}.${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          version = os.environ["RELEASE_VERSION"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+              raise SystemExit("Release version must be major.minor.run-number")
+          checksum = subprocess.check_output(
+              ["swift", "package", "compute-checksum", "libDawn.xcframework.zip"],
+              text=True,
+          ).strip()
+          manifest = Path("Package.swift")
+          url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{version}/libDawn.xcframework.zip"
+          contents, count = re.subn(
+              r'(url: ")[^"]+/libDawn\.xcframework\.zip(",\s+checksum: ")[^"]+(")',
+              lambda match: match[1] + url + match[2] + checksum + match[3],
+              manifest.read_text(),
+          )
+          if count != 1:
+              raise SystemExit("Expected one binary target for libDawn")
+          manifest.write_text(contents)
+          PY
+          swift package dump-package > /dev/null
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Package.swift
+          git commit -m "Update Dawn Swift package to $RELEASE_VERSION [skip ci]"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          git tag -a "$RELEASE_VERSION" -m "Dawn $RELEASE_VERSION"
+          git push origin "refs/tags/$RELEASE_VERSION"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
         if: github.event_name == 'workflow_dispatch' && inputs.version_name != ''
         with:
           tag_name: ${{ inputs.version_name }}.${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ steps.package.outputs.commit }}
           files: libDawn.xcframework.zip

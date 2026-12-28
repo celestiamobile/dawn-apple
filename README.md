@@ -10,6 +10,32 @@ manually with a version to create a release, or leave the version blank
 for an artifact-only build. The `xcode-27` runners use the
 `XCODE_VERSION` repository variable.
 
+## Swift Package
+
+The `Dawn` library product contains the prebuilt `libDawn` XCFramework:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/celestiamobile/dawn-apple", from: "1.0.3"),
+],
+// In your target:
+dependencies: [
+    .product(name: "Dawn", package: "dawn-apple"),
+],
+```
+
+Swift package support starts with tag `1.0.3`, using the binaries from release
+`1.0.2` with corrected framework module maps. The package supports macOS 13+,
+Mac Catalyst/iOS 16+, and visionOS 1+.
+It downloads binaries rather than building Dawn from source.
+
+Release workflow runs append the run number to the version prefix, update the
+package's archive URL and checksum, and push a manifest commit with `[skip ci]`
+before pushing its version tag and publishing the release. Artifact-only runs
+do not update the package or create a release.
+
+## Building from source
+
 For a local build, select Xcode and start from a clean checkout:
 
 ```sh

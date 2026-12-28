@@ -1,4 +1,5 @@
 framework module libDawn {
+  header "dawn_version.h"
   header "webgpu.h"
   export *
 }

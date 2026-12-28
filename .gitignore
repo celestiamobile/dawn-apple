@@ -1,2 +1,4 @@
 /angle/
 /depot_tools/
+/.build/
+/.swiftpm/
