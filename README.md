@@ -10,6 +10,10 @@ manually with a version to create a release, or leave the version blank
 for an artifact-only build. The `xcode-27` runners use the
 `XCODE_VERSION` repository variable.
 
+For a manual run on `main`, select `local_mac` to build and package on a
+`local-xcode-27` runner. It uses `/Applications/Xcode_27.3.app` by default;
+set `LOCAL_XCODE_VERSION` to select another installed version.
+
 ## Swift Package
 
 The `Dawn` library product contains the prebuilt `libDawn` XCFramework:

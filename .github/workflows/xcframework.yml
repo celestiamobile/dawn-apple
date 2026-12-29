@@ -5,13 +5,17 @@ on:
     branches: [main, master]
   workflow_dispatch:
     inputs:
+      local_mac:
+        description: 'Use the self-hosted Mac for a trusted main build'
+        type: boolean
+        default: false
       version_name:
         description: 'Release version prefix, e.g. 1.0 (run number is appended; leave empty to skip release)'
         required: false
         type: string
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_${{ vars.XCODE_VERSION }}.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_${{ inputs.local_mac && github.ref == 'refs/heads/main' && (vars.LOCAL_XCODE_VERSION || '27.3') || vars.XCODE_VERSION }}.app/Contents/Developer
 
 jobs:
   build:
@@ -22,7 +26,7 @@ jobs:
         exclude:
           - { platform: iOS, arch: x64 }
           - { platform: VisionOS, arch: x64 }
-    runs-on: xcode-27
+    runs-on: &apple_runner ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.local_mac && 'local-xcode-27' || 'xcode-27' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +40,7 @@ jobs:
 
   package:
     needs: build
-    runs-on: xcode-27
+    runs-on: *apple_runner
     permissions:
       contents: write
     steps:
